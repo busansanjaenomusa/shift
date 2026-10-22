@@ -445,10 +445,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <li>공휴일이 원래 비번·휴무일과 겹치면 따로 유급수당은 없어요(고용노동부 임금근로시간정책과-293, 2023.5.8.).</li>
         <li><b>노동절(5월 1일)</b>은 5명 미만 사업장도 유급휴일이에요. 다만 5명 미만은 휴일근로 가산수당이 없어요.</li>
         <li>근무표상 <b>휴일(휴)</b>에 대근을 서면 휴일근로 가산수당, <b>비번(비)</b>에 대근을 서면 하루 8시간·주 40시간을 넘긴 시간에 연장근로 가산수당이 붙어요. 둘 다 밤 10시~아침 6시라면 야간 가산(50%)이 더해져요.</li>
-        <li>밤샘 근무는 <b>자정 이후 시간을 다음 날 근무로 나눠</b> 휴일인지 따져요(휴일은 0시~24시 기준). 예) 공휴일 전날 밤 8시에 출근했다면 자정 이후 일한 시간이 휴일근로예요.</li>
+        <li>밤샘 근무는 <b>근무를 시작한 날</b>을 기준으로 휴일인지 따져요. 휴일에 출근해 다음 날 아침까지 일했다면 <b>전체가 휴일근로</b>이고, 휴일 전날 밤에 출근해 휴일 새벽까지 일한 것은 휴일근로가 아니에요 (근기 68207-402, 2003.3.31. / 근로개선정책과-4304, 2012.8.25.).</li>
       </ul>
     </details>
-    <p class="note">근거: 근로기준법 제18조③·제50조·제54조·제55조·제56조, 노동절 제정에 관한 법률, 고용노동부 근기 68207-671(2001.2.28.)·근기 68207-3562(2001.10.17.)·근기 68207-682(2003.6.10.)·근로개선정책과-1574(2013.3.7.)·임금근로시간과-911(2022.4.27.)·임금근로시간정책과-293(2023.5.8.). 입력 내용은 이 기기 브라우저에만 저장돼요.</p>
+    <p class="note">근거: 근로기준법 제18조③·제50조·제54조·제55조·제56조, 노동절 제정에 관한 법률, 고용노동부 근기 68207-671(2001.2.28.)·근기 68207-3562(2001.10.17.)·근기 68207-402(2003.3.31.)·근기 68207-682(2003.6.10.)·근로개선정책과-4304(2012.8.25.)·근로개선정책과-1574(2013.3.7.)·임금근로시간과-911(2022.4.27.)·임금근로시간정책과-293(2023.5.8.). 입력 내용은 이 기기 브라우저에만 저장돼요.</p>
   </div>
 
   <div class="contact noprint bottom">
@@ -611,7 +611,7 @@ const span=(s,e)=>{let m=toMin(e)-toMin(s);if(m<=0)m+=1440;return m;};
 // 각 교대 코드별 실근로시간·야간시간 계산
 function calcShiftSpec(code){
   const cfg=S.shifts[code];
-  if(!cfg)return {workH:0,baseH:0,overH:0,nightH:0,postFrac:0};
+  if(!cfg)return {workH:0,baseH:0,overH:0,nightH:0};
   const totalM=span(cfg.s,cfg.e);
   const rawNightM=nightMin(toMin(cfg.s),totalM);
   const workM=Math.max(0,totalM-(cfg.bDay||0)-(cfg.bNight||0));
@@ -620,15 +620,7 @@ function calcShiftSpec(code){
   const nightH=Math.min(workH,Math.round(netNightM/30)/2);
   const baseH=Math.min(8,workH);
   const overH=Math.max(0,workH-8);
-  // 자정을 넘기는 근무: 다음 날(역일)에 속하는 실근로 비율 (심야휴게는 22~06시 구간 비율로 나눔)
-  let postFrac=0;
-  const st=toMin(cfg.s),midM=Math.max(0,st+totalM-1440);
-  if(midM>0&&workM>0){
-    const nBefore=nightMin(st,1440-st),nAfter=rawNightM-nBefore;
-    const bAfter=rawNightM?(cfg.bNight||0)*nAfter/rawNightM:0;
-    postFrac=Math.min(1,Math.max(0,midM-bAfter)/workM);
-  }
-  return {workH,baseH,overH,nightH,postFrac};
+  return {workH,baseH,overH,nightH};
 }
 
 // 패턴 문자열 파싱 -> ['D','D','N','N','O','O']
@@ -922,16 +914,15 @@ function calcMonthCalendar(){
       const leaveH=planned&&e&&e.leave&&!holPayH?day1(p.c):0;
       const h=e&&!e.absent&&!e.leave&&e.h>0?e.h:0;
       const n=h?Math.min(e.n||0,h):0;
-      // 밤샘 근무는 자정 이후 시간을 다음 날로 나눠 휴일 여부 판단(휴일은 0시~24시)
-      const tc=e&&['D','E','N'].includes(e.type)?e.type:planned?p.c:'D';
-      const hB=h*calcShiftSpec(tc).postFrac,hA=h-hB;
-      const holA=holRest(key)?hA:0,holB=holRest(k(addD(d,1)))?hB:0,holH=holA+holB;
+      // 휴일근로 여부는 근무를 시작한 날 기준: 휴일에 시작한 밤샘 근무는 다음 날 아침까지 전부 휴일근로,
+      // 휴일 전날 시작해 휴일 새벽까지 이어진 근무는 휴일근로 아님 (근기 68207-402, 근로개선정책과-4304)
+      const holH=holRest(key)?h:0;
       // 휴일근로가 아닌 시간: 하루 8시간 초과분 + 주 40시간 초과분이 연장근로
       const reg=h-holH,dOT=Math.max(0,reg-8),before=cum;
       cum+=reg-dOT;
       const wOT=Math.max(0,cum-40)-Math.max(0,before-40);
       W.work+=h;W.ot+=dOT+wOT;W.night+=n;W.holH+=holH;W.holPayH+=holPayH;W.leaveH+=leaveH;
-      if(inM){T.work+=h;T.leaveH+=leaveH;T.dayOT+=dOT;T.wkOT+=wOT;T.night+=n;T.holPayH+=holPayH;T.holH+=holH;T.holPremH+=premH(holA)+premH(holB);}
+      if(inM){T.work+=h;T.leaveH+=leaveH;T.dayOT+=dOT;T.wkOT+=wOT;T.night+=n;T.holPayH+=holPayH;T.holH+=holH;T.holPremH+=premH(holH);}
     }
     let status='ok',jhH=0,why='';
     if(!full){status='no';why=`근무표상 1주 소정근로시간이 평균 ${hr(patWeekSoj())}으로 15시간 미만이에요.`;}
