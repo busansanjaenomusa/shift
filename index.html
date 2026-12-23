@@ -301,7 +301,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
           <button type="button" data-v="5up">5명 이상</button>
           <button type="button" data-v="5down">5명 미만</button>
         </div>
-        <div class="small">연장·야간·휴일근로 가산수당(50%)과 공휴일 유급휴일은 5명 이상 사업장에 적용돼요.</div>
+        <div class="small">연장·야간·휴일근로 가산수당(50%)과 관공서 공휴일 유급휴일은 5명 이상 사업장에 적용돼요. 노동절(5월 1일)은 5명 미만 사업장도 유급휴일이에요.</div>
       </div>
     </div>
 
@@ -442,8 +442,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <details><summary>4. 빨간 날(공휴일)이나 쉬는 날에 일했을 때</summary>
       <ul>
         <li><b>5명 이상 사업장</b>은 관공서 공휴일(설·추석·삼일절·광복절 등)이 근무표상 근무일과 겹치면 유급휴일이에요. 쉬면 하루치를 받고, 일하면 <b>유급휴일수당(100%) + 일한 시급(100%) + 휴일근로 가산수당(8시간 이내 50%, 8시간 초과 100%)</b>을 받아요.</li>
-        <li>공휴일이 원래 비번·휴무일과 겹치면 따로 유급수당은 없어요(고용노동부 임금근로시간정책과-293, 2023.5.8.).</li>
-        <li><b>노동절(5월 1일)</b>은 5명 미만 사업장도 유급휴일이에요. 다만 5명 미만은 휴일근로 가산수당이 없어요.</li>
+        <li>관공서 공휴일이 원래 비번·휴무일과 겹치면 따로 유급수당은 없어요(고용노동부 임금근로시간정책과-293, 2023.5.8.).</li>
+        <li><b>노동절(5월 1일)</b>은 5명 미만 사업장과 주 15시간 미만 근로자도 유급휴일이에요(노동절 제정에 관한 법률). 노동절이 원래 비번·휴무일과 겹쳐도 하루치 유급휴일수당을 받고, 주휴일(휴)과 겹치면 주휴수당으로 갈음해요. 다만 5명 미만은 노동절에 일해도 휴일근로 가산수당이 없어요.</li>
+        <li>노동절이 토요일·일요일이나 다른 공휴일과 겹쳐 생기는 대체공휴일은 5명 이상·주 15시간 이상 사업장에만 유급휴일로 적용돼요(2026년부터 노동절은 「공휴일에 관한 법률」상 공휴일).</li>
         <li>근무표상 <b>휴일(휴)</b>에 대근을 서면 휴일근로 가산수당, <b>비번(비)</b>에 대근을 서면 하루 8시간·주 40시간을 넘긴 시간에 연장근로 가산수당이 붙어요. 둘 다 밤 10시~아침 6시라면 야간 가산(50%)이 더해져요.</li>
         <li>밤샘 근무는 <b>근무를 시작한 날</b>을 기준으로 휴일인지 따져요. 휴일에 출근해 다음 날 아침까지 일했다면 <b>전체가 휴일근로</b>이고, 휴일 전날 밤에 출근해 휴일 새벽까지 일한 것은 휴일근로가 아니에요 (근기 68207-402, 2003.3.31. / 근로개선정책과-4304, 2012.8.25.).</li>
       </ul>
@@ -900,6 +901,9 @@ function calcMonthCalendar(){
   const full=patWeekSoj()>=15; // 1주 소정근로 15시간 미만이면 주휴·공휴일 유급 미적용(제18조③)
   // 휴일근로 가산 대상: 5명 이상 + (노동절 / 공휴일 / 근무표상 휴일)
   const holRest=key=>big&&(isLabor(key)||(full&&(!!HOL[key]||planAt(key).label==='휴일')));
+  // 근무일 하루치(근무표상 쉬는 날과 겹친 노동절의 유급 하루치로 씀; day1('O')는 0이라 따로 구함)
+  const firstWork=parsePat(S.pat).find(p=>p.c!=='O');
+  const offDay1=()=>firstWork?day1(firstWork.c):0;
   const first=new Date(y,m,1),last=new Date(y,m+1,0);
   const T={work:0,leaveH:0,dayOT:0,wkOT:0,night:0,holPayH:0,holH:0,holPremH:0,jhH:0};
   const weekList=[];
@@ -910,7 +914,13 @@ function calcMonthCalendar(){
       const d=addD(mon,i),key=k(d),e=S.days[key],p=planAt(key),planned=p.c!=='O',inM=d.getMonth()===m;
       if(planned){W.plan+=soj(p.c);W.planDays++;if(e&&e.absent)W.abs++;}
       // 근무표상 근무일이 공휴일이면 하루치 유급 (노동절은 모든 사업장, 그 외는 5명 이상)
-      const holPayH=planned&&HOL[key]&&(isLabor(key)||(big&&full))&&!(e&&e.absent)?day1(p.c):0;
+      // 노동절(5/1)은 근무표상 비번·무급휴무일과 겹쳐도 유급휴일(노동절 제정에 관한 법률).
+      // 다만 주휴일(휴)과 겹치면 그 주의 주휴수당으로 갈음해 중복하지 않는다.
+      let holPayH=0;
+      if(HOL[key]&&!(e&&e.absent)){
+        if(isLabor(key)) holPayH=planned?day1(p.c):(p.label==='휴일'?0:offDay1());
+        else if(planned&&big&&full) holPayH=day1(p.c);
+      }
       const leaveH=planned&&e&&e.leave&&!holPayH?day1(p.c):0;
       const h=e&&!e.absent&&!e.leave&&e.h>0?e.h:0;
       const n=h?Math.min(e.n||0,h):0;
@@ -1022,7 +1032,7 @@ function renderResult(){
   $('tNt').textContent=big?won(cal.ntPay):'가산 의무 없음';
   $('tNtSub').textContent=cal.mNightH?`심야 실근로 ${hr(cal.mNightH)} × 시급 × 50%`:'야간근로 없음';
   $('tHol').textContent=won(cal.holPay);
-  $('tHolSub').textContent=cal.mHolPayH?`근무일과 겹친 공휴일 유급 ${hr(cal.mHolPayH)}`:'근무일과 겹친 공휴일 없음';
+  $('tHolSub').textContent=cal.mHolPayH?`공휴일·노동절 유급 ${hr(cal.mHolPayH)}`:'공휴일·노동절 유급 없음';
   $('tHp').textContent=big?won(cal.hpPay):'가산 의무 없음';
   $('tHpSub').textContent=cal.mHolWorkH?`공휴일·휴일 근무 ${hr(cal.mHolWorkH)} (8시간까지 50%, 넘으면 100%)`:'휴일 근무 없음';
 
