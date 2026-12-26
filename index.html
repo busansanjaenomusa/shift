@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>교대근무 월급계산기 · 4조2교대·3조2교대·2조2교대 급여·수당 자동계산</title>
+<title>2027년 교대근무 월급계산기 · 4조2교대·3조2교대·2조2교대 급여·수당 자동계산</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="교대근무 월급계산기 · 근무표만 고르면 연장·야간·주휴수당 끝">
 <meta property="og:description" content="4조2교대·3조2교대·2조2교대 월급, 제대로 받고 있나요? 교대 패턴만 고르면 한 달 연장·야간·휴일·주휴수당과 연평균 고정급까지 계산해 드려요.">
@@ -12,8 +12,8 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="naver-site-verification" content="64c129edf52575c7992093e9ad9b9a5f94254691">
-<meta name="description" content="교대근무 월급계산기. 4조2교대, 3조2교대, 2조2교대, 4조3교대 근무표만 고르면 기본급, 주휴수당, 연장·야간·휴일근로 가산수당과 연평균 유급시간을 자동 계산합니다. 2026년 최저임금 10,320원 반영.">
-<meta name="keywords" content="교대근무 월급계산기, 4조2교대 월급, 3조2교대 급여계산, 2조2교대 월급, 4조3교대, 교대근무 야간수당, 교대근무 연장수당, 교대근무 주휴수당, 주야비휴 계산기, 격일제 월급, 최저임금 2026">
+<meta name="description" content="교대근무 월급계산기. 4조2교대, 3조2교대, 2조2교대, 4조3교대 근무표만 고르면 기본급, 주휴수당, 연장·야간·휴일근로 가산수당과 연평균 유급시간을 자동 계산합니다. 2027년 최저임금 10,700원 반영, 2026년 달(10,320원)도 계산할 수 있습니다.">
+<meta name="keywords" content="교대근무 월급계산기, 4조2교대 월급, 3조2교대 급여계산, 2조2교대 월급, 4조3교대, 교대근무 야간수당, 교대근무 연장수당, 교대근무 주휴수당, 주야비휴 계산기, 격일제 월급, 최저임금 2027, 최저임금 2026">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://busansanjaenomusa.github.io/shift/">
 <meta property="og:site_name" content="교대근무 월급계산기">
@@ -251,7 +251,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <dl class="props">
     <dt>👤 대상</dt><dd><span class="tg b">4조2교대</span><span class="tg b">3조2교대</span><span class="tg b">2조2교대</span><span class="tg b">4조3교대</span><span class="tg b">격일제</span></dd>
     <dt>✅ 자동 계산</dt><dd><span class="tg g">기본급 · 주휴수당</span><span class="tg g">연장 · 야간 · 휴일가산</span></dd>
-    <dt>📅 반영</dt><dd><span class="tg y">2026 최저임금 10,320원</span><span class="tg y">연평균 고정급 vs 달력 실근무 비교</span></dd>
+    <dt>📅 반영</dt><dd><span class="tg y">2027 최저임금 10,700원 (2026년 10,320원)</span><span class="tg y">연평균 고정급 vs 달력 실근무 비교</span></dd>
   </dl>
   <div class="callout"><span class="ci">💡</span><div>사람마다 말이 다른 교대근무 월급! <b>근무표(교대 형태)와 출퇴근 시간</b>만 고르면 한 달 <b>기본급·주휴·연장·야간·휴일수당</b>은 물론, 회사에서 쓰는 <b>연평균 고정급 산식</b>까지 한 번에 비교해 드려요.</div></div>
   <div class="callout" style="border-color:var(--warn);background:var(--warn-bg)"><span class="ci">⚠️</span><div><b>감시·단속적 근로자 적용제외 승인을 받은 경비원 등은 이 계산기로 계산할 수 없어요.</b> 승인을 받으면 연장·휴일 가산수당, 주휴수당, 공휴일 유급휴일이 적용되지 않아 계산 방식이 달라요(근로기준법 제63조). 사건문의는 아래 연락처로 해 주세요.</div></div>
@@ -287,7 +287,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
     <div class="row2">
       <div>
-        <label for="wage">시급 (통상시급, 원)</label>
+        <label for="wage"><span id="wageYear">2027년</span> 시급 (통상시급, 원)</label>
         <input type="number" id="wage" inputmode="numeric" min="0" step="10">
         <div class="small" id="wageHint"></div>
         <details class="wtool" id="wtool"><summary>💡 시급을 모르고 월 기본급만 알아요</summary>
@@ -546,7 +546,8 @@ const won=n=>Math.round(n).toLocaleString()+'원';
 const hr=n=>(Math.round(n*100)/100).toLocaleString()+'시간';
 const md=d=>`${d.getMonth()+1}.${d.getDate()}(${DOW[di(d)]})`;
 
-let view=new Date(today.getFullYear(),today.getMonth(),1);
+// 처음 화면은 2027년 (2026년에 열면 2027년 1월, 2026년 달은 ‹ 로 이동)
+let view=today.getFullYear()<2027?new Date(2027,0,1):new Date(today.getFullYear(),today.getMonth(),1);
 let S={
   preset:'4-2',
   pat:'주,주,야,야,비,비,휴,휴',
@@ -582,6 +583,7 @@ function cleanState(o){
     });
   }
   if(o.wage!=null)r.wage=numIn(o.wage,0,1000000,S.wage);
+  if(o.wage27!=null)r.wage27=numIn(o.wage27,0,1000000,MINWAGE[2027]);
   if(o.size==='5up'||o.size==='5down')r.size=o.size;
   if(o.mode==='cal'||o.mode==='avg')r.mode=o.mode;
   if(['day','prop','cycle'].includes(o.jhMode))r.jhMode=o.jhMode;
@@ -604,6 +606,9 @@ function cleanState(o){
 }
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S=Object.assign(S,cleanState(o));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+// 시급은 달력의 연도로 나눠 적용: 2026년까지 S.wage, 2027년부터 S.wage27(직접 넣기 전에는 S.wage와 10,700원 중 큰 값)
+const wageFor=y=>y<2027?(S.wage||0):S.wage27!=null?S.wage27:(S.wage?Math.max(S.wage,MINWAGE[2027]):0);
+const setWage=v=>{if(view.getFullYear()<2027)S.wage=v;else S.wage27=v;};
 
 const toMin=t=>{if(!t)return 0;const [a,b]=t.split(':').map(Number);return a*60+b;};
 const nightMin=(st,m)=>[[0,360],[1320,1800],[2760,3240]].reduce((t,[x,y])=>t+Math.max(0,Math.min(y,st+m)-Math.max(x,st)),0);
@@ -716,7 +721,8 @@ function renderTop(){
     </div>`;
   }).join('');
 
-  $('wage').value=S.wage||'';
+  $('wage').value=wageFor(view.getFullYear())||'';
+  $('wageYear').textContent=`${view.getFullYear()}년`;
   $('wageHint').textContent=`최저임금: 2025년 10,030원 · 2026년 10,320원 · 2027년 10,700원`;
   document.querySelectorAll('#size button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.size));
   document.querySelectorAll('#jhMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.jhMode));
@@ -768,6 +774,7 @@ $('patInput').addEventListener('change',e=>{
 $('shiftConfigs').addEventListener('change',e=>{
   const box=e.target.closest('[data-sc]');if(!box)return;
   const c=box.dataset.sc,f=e.target.dataset.f;
+  if((f==='s'||f==='e')&&!timeOk(e.target.value)){renderAll();return;} // 빈 시각은 24시간 근무로 계산되므로 무시
   S.shifts[c][f]=f==='s'||f==='e'?e.target.value:Math.max(0,parseInt(e.target.value)||0);
   // 이미 채워진 달력에서 같은 교대코드의 기본 시간도 업데이트
   const sp=calcShiftSpec(c);
@@ -777,7 +784,7 @@ $('shiftConfigs').addEventListener('change',e=>{
   save();renderAll();
 });
 
-$('wage').addEventListener('input',e=>{S.wage=parseFloat(e.target.value)||0;save();renderAll();});
+$('wage').addEventListener('input',e=>{setWage(Math.max(0,parseFloat(e.target.value)||0));save();renderAll();});
 document.querySelectorAll('#size button').forEach(b=>b.addEventListener('click',()=>{S.size=b.dataset.v;save();renderAll();}));
 document.querySelectorAll('#jhMode button').forEach(b=>b.addEventListener('click',()=>{S.jhMode=b.dataset.v;save();renderAll();}));
 $('anchorDate').addEventListener('change',e=>{if(e.target.value){S.anchor=e.target.value;fillMonthFromAnchor(view,true);renderAll(); toast('기준일에 맞춰 근무표를 다시 채웠어요');}});
@@ -813,6 +820,7 @@ function renderCal(){
 
 $('cal').addEventListener('click',e=>{const b=e.target.closest('.day');if(b)openDay(b.dataset.k);});
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);fillMonthFromAnchor(view);renderAll();};
+// (연도가 바뀌면 renderAll이 그 해 시급·최저임금으로 다시 계산)
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);fillMonthFromAnchor(view);renderAll();};
 $('clearMonth').onclick=()=>{
   if(!confirm(`${view.getMonth()+1}월에 직접 고친 날짜(대근·결근·연차 등)를 모두 근무표대로 되돌릴까요?`))return;
@@ -878,8 +886,8 @@ function commitDay(){
   }else if(curType==='O'&&!$('dH').value){
     S.days[curKey]={type:'O',label:'비번',off:true,custom:true};
   }else{
-    const h=parseFloat($('dH').value)||0;
-    const n=Math.min(h,parseFloat($('dN').value)||0);
+    const h=numIn($('dH').value,0,24,0);
+    const n=Math.min(h,numIn($('dN').value,0,8,0));
     const ex=$('dExtra').checked||planAt(curKey).c==='O'; // 근무표상 쉬는 날에 일하면 대근
     const baseT=curType==='extraN'||curType==='N'?'N':curType==='E'?'E':'D';
     const lbl=ex?'대근':(baseT==='N'?'야간':baseT==='E'?'석간':dLabel());
@@ -897,7 +905,7 @@ $('dSetAnchor').onclick=()=>{
 
 /* ③ 계산 로직: (A) 달력 실근무 정산 + (B) 365일 연평균 고정급 산식 */
 function calcMonthCalendar(){
-  const y=view.getFullYear(),m=view.getMonth(),wage=S.wage||0,big=S.size!=='5down';
+  const y=view.getFullYear(),m=view.getMonth(),wage=wageFor(y),big=S.size!=='5down';
   const full=patWeekSoj()>=15; // 1주 소정근로 15시간 미만이면 주휴·공휴일 유급 미적용(제18조③)
   // 휴일근로 가산 대상: 5명 이상 + (노동절 / 공휴일 / 근무표상 휴일)
   const holRest=key=>big&&(isLabor(key)||(full&&(!!HOL[key]||planAt(key).label==='휴일')));
@@ -944,7 +952,8 @@ function calcMonthCalendar(){
     // 주휴수당은 그 주 일요일이 속한 달에 넣음
     const inMonth=addD(mon,6).getMonth()===m;
     if(inMonth)T.jhH+=jhH;
-    weekList.push({...W,status,jhH,jh:Math.round(jhH*wage),why,inMonth});
+    const jhWage=wageFor(addD(mon,6).getFullYear()); // 주휴수당은 그 주 일요일 연도의 시급
+    weekList.push({...W,status,jhH,wage:jhWage,jh:Math.round(jhH*jhWage),why,inMonth});
   }
   const ot=T.dayOT+T.wkOT;
   const basePay=Math.round((T.work+T.leaveH)*wage);
@@ -960,7 +969,7 @@ function calcMonthCalendar(){
 // 365일 연평균 산식 계산
 function calcYearlyAverage(){
   const pat=parsePat(S.pat);
-  const wage=S.wage||0,big=S.size!=='5down';
+  const wage=wageFor(view.getFullYear()),big=S.size!=='5down';
   if(!pat.length)return null;
   const cycleLen=pat.length;
   const monthDays=365/12; // 30.4167일
@@ -1005,9 +1014,10 @@ function calcYearlyAverage(){
 }
 
 function renderResult(){
-  const wage=S.wage||0,big=S.size!=='5down';
-  const warns=[];
   const y=view.getFullYear();
+  const wage=wageFor(y),big=S.size!=='5down';
+  const warns=[];
+  if(y<2025||y>2027)warns.push(`${y}년은 공휴일·최저임금 자료가 없어 공휴일이 빠진 참고 계산이에요.`);
   if(MINWAGE[y]&&wage&&wage<MINWAGE[y]){
     warns.push(`입력하신 시급 ${wage.toLocaleString()}원은 ${y}년 최저임금(${MINWAGE[y].toLocaleString()}원)보다 적어요. 최저임금 미달 차액도 청구할 수 있어요.`);
   }
@@ -1022,7 +1032,7 @@ function renderResult(){
 
   // 달력 뷰 업데이트
   $('tAll').textContent=won(cal.totalPay);
-  $('tAllSub').textContent=`실근로 ${hr(cal.mWorkH)} + 주휴·가산수당 합계`+(avg?` (연평균 산식 기준: ${won(avg.totalPay)})`:'');
+  $('tAllSub').textContent=`${y}년 기준(${MINWAGE[y]?`최저임금 ${MINWAGE[y].toLocaleString()}원, `:''}적용 시급 ${wage.toLocaleString()}원) · 실근로 ${hr(cal.mWorkH)} + 주휴·가산수당 합계`+(avg?` (연평균 산식 기준: ${won(avg.totalPay)})`:'');
   $('tBase').textContent=won(cal.basePay);
   $('tBaseSub').textContent=`이 달 실근로 ${hr(cal.mWorkH)}${cal.leaveH?` + 연차 ${hr(cal.leaveH)}`:''} × ${wage.toLocaleString()}원`;
   $('tJh').textContent=won(cal.jhPay);
@@ -1046,7 +1056,7 @@ function renderResult(){
     const chip=w.status==='ok'?'<span class="chip c-ok">주휴 O</span>':'<span class="chip c-no">주휴 X</span>';
     return `<div class="wk" style="${inM?'':'opacity:.65'}">
       <div class="top"><span class="rng">${md(w.mon)} ~${md(addD(w.mon,6))} ${inM?'':'(타월 마감주)'}</span>${chip}</div>
-      <div class="facts">실근로 ${hr(w.work)} (연장 ${hr(w.ot)}${w.holH?` · 휴일 ${hr(w.holH)}`:''} · 심야 ${hr(w.night)}${w.leaveH?` · 연차 ${hr(w.leaveH)}`:''})</div>${w.status==='ok'?`<div class="line"><span>주휴수당 (${hr(w.jhH)} × ${wage.toLocaleString()}원)</span><b style="color:var(--pri)">${won(w.jh)}</b></div>`:''}
+      <div class="facts">실근로 ${hr(w.work)} (연장 ${hr(w.ot)}${w.holH?` · 휴일 ${hr(w.holH)}`:''} · 심야 ${hr(w.night)}${w.leaveH?` · 연차 ${hr(w.leaveH)}`:''})</div>${w.status==='ok'?`<div class="line"><span>주휴수당 (${hr(w.jhH)} × ${w.wage.toLocaleString()}원)</span><b style="color:var(--pri)">${won(w.jh)}</b></div>`:''}
       <div class="why">${w.why}</div>
     </div>`;
   }).join('');
@@ -1089,7 +1099,7 @@ $('mBase').addEventListener('input',updWageHint);
 $('mApply').onclick=()=>{
   const a=calcYearlyAverage(),v=parseFloat($('mBase').value)||0,h=a?a.mBaseH+a.mJhH:0;
   if(!v||!h){toast('월 기본급을 넣어 주세요');return;}
-  S.wage=Math.round(v/h);save();renderAll();toast(`시급 ${won(S.wage)}으로 바꿨어요`);
+  const w=Math.round(v/h);setWage(w);save();renderAll();toast(`시급 ${won(w)}으로 바꿨어요`);
 };
 $('modeTabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;
@@ -1098,7 +1108,7 @@ $('modeTabs').addEventListener('click',e=>{
 
 /* 공유 및 인쇄 */
 function resultText(){
-  const cal=calcMonthCalendar(),avg=calcYearlyAverage(),wage=S.wage||0;
+  const cal=calcMonthCalendar(),avg=calcYearlyAverage(),wage=wageFor(view.getFullYear());
   const pName=(PRESETS.find(x=>x.id===S.preset)||{name:'교대근무'}).name;
   const L=[
     `[교대근무 월급 계산 결과 - ${pName}]`,
